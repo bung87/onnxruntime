@@ -84,26 +84,37 @@ proc loadVoices*(path: string): VoiceData =
   
   let totalElements = values.len
   let featureDim = 256
-  let maxLen = totalElements div featureDim
+  
+  # Detect number of voices - Kokoro-82M typically has 1 voice per file
+  # but some files (like af.bin) may have multiple speakers
+  # Standard: max_length is usually 510
+  const typicalMaxLength = 510
+  let possibleVoices = totalElements div (featureDim * typicalMaxLength)
+  let numVoices = if possibleVoices >= 1: possibleVoices else: 1
+  let maxLen = totalElements div (featureDim * numVoices)
   
   result.data = values
-  result.numVoices = 1  # Default to 1 voice
+  result.numVoices = numVoices
   result.maxLength = maxLen
 
-proc getStyle*(voices: VoiceData, tokenLen: int): seq[float32] =
-  ## Get style vector for a given token length.
+proc getStyle*(voices: VoiceData, tokenLen: int, speakerId: int = 0): seq[float32] =
+  ## Get style vector for a given token length and speaker.
   ## Returns a 256-dimensional style vector.
   ##
   ## Parameters:
   ##   voices: Voice data loaded from file
   ##   tokenLen: Length of token sequence (used to index into voices)
+  ##   speakerId: Speaker ID (0 to numVoices-1, default: 0)
   ##
   ## Returns:
   ##   256-dimensional style vector
   
-  # Clamp token length to valid range
+  # Clamp token length and speaker to valid ranges
   let idx = min(tokenLen, voices.maxLength - 1)
-  let offset = idx * 256
+  let speaker = clamp(speakerId, 0, voices.numVoices - 1)
+  
+  # Data layout: (num_voices, max_length, 256)
+  let offset = (speaker * voices.maxLength + idx) * 256
   
   result = newSeq[float32](256)
   for i in 0 ..< 256:

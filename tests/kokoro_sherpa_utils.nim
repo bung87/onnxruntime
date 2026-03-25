@@ -192,17 +192,32 @@ proc loadVoices*(path: string): VoiceData =
   
   let totalElements = values.len
   let featureDim = 256
-  let maxLen = totalElements div featureDim
+  
+  # Kokoro multi-lang has 53 speakers
+  # Data layout: (num_voices, max_length, 256)
+  const numVoices = 53
+  let maxLen = totalElements div (featureDim * numVoices)
   
   result.data = values
-  result.numVoices = 1
+  result.numVoices = numVoices
   result.maxLength = maxLen
 
 proc getStyle*(voices: VoiceData, tokenLen: int, speakerId: int = 0): seq[float32] =
   ## Get style vector for a given token length and speaker.
+  ##
+  ## Parameters:
+  ##   voices: Voice data loaded from file
+  ##   tokenLen: Length of token sequence (used to index into voices)
+  ##   speakerId: Speaker ID (0 to numVoices-1, default: 0)
+  ##
+  ## Returns:
+  ##   256-dimensional style vector
   
   let idx = min(tokenLen, voices.maxLength - 1)
-  let offset = idx * 256
+  let speaker = clamp(speakerId, 0, voices.numVoices - 1)
+  
+  # Data layout: (num_voices, max_length, 256)
+  let offset = (speaker * voices.maxLength + idx) * 256
   
   result = newSeq[float32](256)
   for i in 0 ..< 256:
