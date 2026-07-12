@@ -1,8 +1,20 @@
 /* ort_wrapper.c - ONNX Runtime C API wrapper */
 #include <onnxruntime/onnxruntime_c_api.h>
+
+/* Override header's ORT_API_VERSION with Nim's value (passed via -DORT_API_VERSION_WANTED=N) */
+#ifdef ORT_API_VERSION_WANTED
+#undef ORT_API_VERSION
+#define ORT_API_VERSION ORT_API_VERSION_WANTED
+#endif
+
 #include <stdlib.h>
+#include <stdio.h>
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 static const OrtApi* g_ort = NULL;
+static int ort_init_done = 0;
 
 static int ort_init(void) {
     if (!g_ort) {
@@ -38,7 +50,23 @@ void ort_ReleaseEnv(OrtEnv* env) {
 /* Session */
 OrtStatus* ort_CreateSession(OrtEnv* env, const char* model_path, OrtSessionOptions* options, OrtSession** out) {
     if (ort_init() != 0) return NULL;
+#ifdef _WIN32
+    /* On Windows, ORT expects wchar_t* (ORTCHAR_T). Convert UTF-8 to UTF-16. */
+    int wlen = MultiByteToWideChar(CP_UTF8, 0, model_path, -1, NULL, 0);
+    if (wlen <= 0) {
+        return g_ort->CreateSession(env, model_path, options, out);
+    }
+    wchar_t* wpath = (wchar_t*)malloc(wlen * sizeof(wchar_t));
+    if (!wpath) {
+        return g_ort->CreateSession(env, model_path, options, out);
+    }
+    MultiByteToWideChar(CP_UTF8, 0, model_path, -1, wpath, wlen);
+    OrtStatus* status = g_ort->CreateSession(env, wpath, options, out);
+    free(wpath);
+    return status;
+#else
     return g_ort->CreateSession(env, model_path, options, out);
+#endif
 }
 
 void ort_ReleaseSession(OrtSession* session) {
