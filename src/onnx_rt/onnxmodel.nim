@@ -178,9 +178,9 @@ proc runInference*(
   
   # Validate input
   if inputTensor.data.len == 0:
-    raise newException(Exception, "Input tensor data cannot be empty")
+    raise newException(ValueError, "Input tensor data cannot be empty")
   if inputTensor.shape.len == 0:
-    raise newException(Exception, "Input tensor shape cannot be empty")
+    raise newException(ValueError, "Input tensor shape cannot be empty")
   
   # Create CPU memory info for tensor allocation
   var memoryInfo: OrtMemoryInfo
@@ -297,9 +297,9 @@ proc runInferenceFloat32*(
   
   # Validate input
   if inputTensor.data.len == 0:
-    raise newException(Exception, "Input tensor data cannot be empty")
+    raise newException(ValueError, "Input tensor data cannot be empty")
   if inputTensor.shape.len == 0:
-    raise newException(Exception, "Input tensor shape cannot be empty")
+    raise newException(ValueError, "Input tensor shape cannot be empty")
   
   # Create CPU memory info for tensor allocation
   var memoryInfo: OrtMemoryInfo
@@ -422,13 +422,13 @@ proc runInferenceNeo*(
   
   # Validate inputs
   if neoInput.inputIds.data.len == 0:
-    raise newException(Exception, "Input tensor data cannot be empty")
+    raise newException(ValueError, "Input tensor data cannot be empty")
   if neoInput.inputIds.shape.len == 0:
-    raise newException(Exception, "Input tensor shape cannot be empty")
+    raise newException(ValueError, "Input tensor shape cannot be empty")
   if neoInput.positionIds.data.len == 0:
-    raise newException(Exception, "Position IDs data cannot be empty")
+    raise newException(ValueError, "Position IDs data cannot be empty")
   if neoInput.positionIds.shape.len == 0:
-    raise newException(Exception, "Position IDs shape cannot be empty")
+    raise newException(ValueError, "Position IDs shape cannot be empty")
   
   # Create CPU memory info
   var memoryInfo: OrtMemoryInfo
@@ -631,17 +631,17 @@ proc runInferenceNeoComplete*(
   
   # Validate inputs
   if inputIds.data.len == 0:
-    raise newException(Exception, "Input tensor data cannot be empty")
+    raise newException(ValueError, "Input tensor data cannot be empty")
   if inputIds.shape.len == 0:
-    raise newException(Exception, "Input tensor shape cannot be empty")
+    raise newException(ValueError, "Input tensor shape cannot be empty")
   if attentionMask.data.len == 0:
-    raise newException(Exception, "Attention mask data cannot be empty")
+    raise newException(ValueError, "Attention mask data cannot be empty")
   if attentionMask.shape.len == 0:
-    raise newException(Exception, "Attention mask shape cannot be empty")
+    raise newException(ValueError, "Attention mask shape cannot be empty")
   if positionIds.data.len == 0:
-    raise newException(Exception, "Position IDs data cannot be empty")
+    raise newException(ValueError, "Position IDs data cannot be empty")
   if positionIds.shape.len == 0:
-    raise newException(Exception, "Position IDs shape cannot be empty")
+    raise newException(ValueError, "Position IDs shape cannot be empty")
   
   # Create CPU memory info
   var memoryInfo: OrtMemoryInfo
@@ -866,7 +866,7 @@ proc runInferenceNeoWithCache*(
   
   # Validate inputs
   if inputIds.data.len == 0:
-    raise newException(Exception, "Input tensor data cannot be empty")
+    raise newException(ValueError, "Input tensor data cannot be empty")
   
   # Create CPU memory info
   var memoryInfo: OrtMemoryInfo
@@ -1092,7 +1092,7 @@ proc runInferenceMultiInput*(
   var status: OrtStatusPtr
 
   if inputs.len == 0:
-    raise newException(Exception, "At least one input is required")
+    raise newException(ValueError, "At least one input is required")
 
   # Create CPU memory info
   var memoryInfo: OrtMemoryInfo
@@ -1107,9 +1107,9 @@ proc runInferenceMultiInput*(
 
   for i in 0 ..< inputs.len:
     if inputs[i].data.len == 0:
-      raise newException(Exception, "Input tensor data cannot be empty: " & inputs[i].name)
+      raise newException(ValueError, "Input tensor data cannot be empty: " & inputs[i].name)
     if inputs[i].shape.len == 0:
-      raise newException(Exception, "Input tensor shape cannot be empty: " & inputs[i].name)
+      raise newException(ValueError, "Input tensor shape cannot be empty: " & inputs[i].name)
 
     let dataSize = inputs[i].data.len * sizeof(int64)
     status = CreateTensorWithDataAsOrtValue(
