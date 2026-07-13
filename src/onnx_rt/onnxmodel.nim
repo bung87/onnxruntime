@@ -418,7 +418,6 @@ proc runInferenceNeo*(
   ##   Output tensor with logits
   ##
   var status: OrtStatusPtr
-  let numLayers = neoInput.pastKeyValues.len div 2
   
   # Validate inputs
   if neoInput.inputIds.data.len == 0:
@@ -684,7 +683,6 @@ proc runInferenceNeoComplete*(
       dataPtr = zeroValue.unsafeAddr
       dataSize = sizeof(float32).csize_t
     
-    let kvDataSize = floatData.len * sizeof(float32)
     status = CreateTensorWithDataAsOrtValue(
       memoryInfo,
       dataPtr,
