@@ -8,8 +8,6 @@
 ##   nim c your_app.nim                              # Use system default paths
 ##   nim c -d:ortPath=/opt/onnxruntime your_app.nim  # Use custom installation path
 
-import std/os
-
 const
   OrtApiVersion* {.intdefine.} = 24
 
@@ -27,6 +25,7 @@ const
 
 
 when OrtPath != "":
+  import std/os
   const base = OrtPath
   const inc = base / "include"
   const lib = base / "lib"
@@ -36,6 +35,7 @@ when OrtPath != "":
 
 else:
   when defined(macosx):
+    import std/os
     const prefix = gorge("brew --prefix onnxruntime")
     const inc = prefix / "include"
     const lib = prefix / "lib"
