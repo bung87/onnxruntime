@@ -728,8 +728,10 @@ proc runInferenceNeoComplete*(
   var inputNames = newSeq[cstring](1 + numLayers * 2 + 2)  # 1 + 16 + 2 = 19
   inputNames[0] = "input_ids"
   for i in 0 ..< numLayers:
-    inputNames[1 + i * 2] = "past_key_values." & $i & ".key"
-    inputNames[1 + i * 2 + 1] = "past_key_values." & $i & ".value"
+    let keyName = "past_key_values." & $i & ".key"
+    let valName = "past_key_values." & $i & ".value"
+    inputNames[1 + i * 2] = keyName.cstring
+    inputNames[1 + i * 2 + 1] = valName.cstring
   inputNames[1 + numLayers * 2] = "attention_mask"
   inputNames[1 + numLayers * 2 + 1] = "position_ids"
   
