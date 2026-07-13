@@ -34,11 +34,6 @@ when OrtPath != "":
   {.passC: "-I" & inc.}
   {.passL: "-L" & lib.}
 
-  when defined(windows):
-    {.passL: "-lonnxruntime".}
-  else:
-    {.passL: "-lonnxruntime".}
-
 else:
   when defined(macosx):
     const prefix = gorge("brew --prefix onnxruntime")
@@ -47,14 +42,9 @@ else:
 
     {.passC: "-I" & inc.}
     {.passL: "-L" & lib.}
-    {.passL: "-lonnxruntime".}
     {.passL: "-Wl,-rpath," & lib.}
 
-  elif defined(linux):
-    {.passL: "-lonnxruntime".}
-
-  elif defined(windows):
-    {.passL: "-lonnxruntime".}
+{.passL: "-lonnxruntime".}
 
 {.compile: "ort_wrapper.c".}
 # SAL annotations are MSVC-only; define them as empty on other compilers
