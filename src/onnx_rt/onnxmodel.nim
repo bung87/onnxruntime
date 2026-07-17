@@ -53,15 +53,23 @@ proc getSession*(model: OnnxModel): OrtSession =
   ## Get the underlying ONNX session
   result = model.session
 
-proc newOnnxModel*(modelPath: string, useCuda: bool = false, useCoreML: bool = false): OnnxModel =
+proc newOnnxModel*(modelPath: string, useCuda: bool = false, useCoreML: bool = false,
+                   intraOpThreads: int = 0, allowSpinning: bool = true): OnnxModel =
   ## Create a new ONNX model session from a file path
-  ## 
+  ##
+  ## `intraOpThreads`: 0 = ORT default (all cores). For small models called
+  ## at high frequency, 1-2 threads is usually faster overall and avoids
+  ## saturating the machine.
+  ## `allowSpinning`: when false, worker threads sleep between Run() calls
+  ## instead of busy-spinning. Essential for real-time loops — spinning
+  ## pools can pin every core at 100% even when inference is cheap.
+  ##
   ## Example:
   ##   let model = newOnnxModel("tests/model.onnx")
   ##   # With CUDA GPU acceleration (NVIDIA)
   ##   let model = newOnnxModel("tests/model.onnx", useCuda=true)
-  ##   # With CoreML GPU acceleration (macOS)
-  ##   let model = newOnnxModel("tests/model.onnx", useCoreML=true)
+  ##   # Real-time friendly: single thread, no spin-wait
+  ##   let model = newOnnxModel("m.onnx", intraOpThreads=1, allowSpinning=false)
   ##
   result = new(OnnxModel)
   
@@ -96,6 +104,33 @@ proc newOnnxModel*(modelPath: string, useCuda: bool = false, useCoreML: bool = f
       ReleaseEnv(result.env)
       result.env = nil
     checkStatus(status)
+
+  if intraOpThreads > 0:
+    status = SetIntraOpNumThreads(result.options, intraOpThreads.cint)
+    if status != nil:
+      ReleaseSessionOptions(result.options)
+      result.options = nil
+      ReleaseEnv(result.env)
+      result.env = nil
+      checkStatus(status)
+
+  if not allowSpinning:
+    status = AddSessionConfigEntry(result.options,
+      "session.intra_op.allow_spinning", "0")
+    if status != nil:
+      ReleaseSessionOptions(result.options)
+      result.options = nil
+      ReleaseEnv(result.env)
+      result.env = nil
+      checkStatus(status)
+    status = AddSessionConfigEntry(result.options,
+      "session.inter_op.allow_spinning", "0")
+    if status != nil:
+      ReleaseSessionOptions(result.options)
+      result.options = nil
+      ReleaseEnv(result.env)
+      result.env = nil
+      checkStatus(status)
   
   if useCuda:
     status = SessionOptionsAppendExecutionProvider_CUDA(result.options, 0)

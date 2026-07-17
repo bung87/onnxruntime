@@ -44,9 +44,15 @@ type
   InputTensorFloat32* = OnnxInputTensorFloat32
   OutputTensor* = OnnxOutputTensor
 
-proc loadModel*(path: string, useCuda: bool = false, useCoreML: bool = false): Model =
+proc loadModel*(path: string, useCuda: bool = false, useCoreML: bool = false,
+                intraOpThreads: int = 0, allowSpinning: bool = true): Model =
   ## Load an ONNX model from a file path.
-  result = Model(internal: newOnnxModel(path, useCuda, useCoreML))
+  ##
+  ## For small models run in real-time loops, pass `intraOpThreads = 1` and
+  ## `allowSpinning = false` — ORT's default thread pool spin-waits between
+  ## calls and can pin all cores at ~100% even for tiny workloads.
+  result = Model(internal: newOnnxModel(path, useCuda, useCoreML,
+                                        intraOpThreads, allowSpinning))
 
 proc close*(model: Model) =
   ## Release the model and free associated resources.

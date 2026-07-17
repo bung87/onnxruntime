@@ -169,6 +169,9 @@ proc Run*(session: OrtSession, run_options: OrtRunOptions, input_names: ptr cstr
 proc CreateSessionOptions*(options: ptr OrtSessionOptions): OrtStatusPtr {.importc: "ort_CreateSessionOptions", cdecl.}
 proc ReleaseSessionOptions*(options: OrtSessionOptions) {.importc: "ort_ReleaseSessionOptions", cdecl.}
 proc EnableCpuMemArena*(options: OrtSessionOptions): OrtStatusPtr {.importc: "ort_EnableCpuMemArena", cdecl.}
+proc SetIntraOpNumThreads*(options: OrtSessionOptions, numThreads: cint): OrtStatusPtr {.importc: "ort_SetIntraOpNumThreads", cdecl.}
+proc SetInterOpNumThreads*(options: OrtSessionOptions, numThreads: cint): OrtStatusPtr {.importc: "ort_SetInterOpNumThreads", cdecl.}
+proc AddSessionConfigEntry*(options: OrtSessionOptions, key, value: cstring): OrtStatusPtr {.importc: "ort_AddSessionConfigEntry", cdecl.}
 proc SessionOptionsAppendExecutionProvider_CUDA*(options: OrtSessionOptions, device_id: cint): OrtStatusPtr {.importc: "ort_SessionOptionsAppendExecutionProvider_CUDA", cdecl.}
 proc SessionOptionsAppendExecutionProvider_CoreML*(options: OrtSessionOptions): OrtStatusPtr {.importc: "ort_SessionOptionsAppendExecutionProvider_CoreML", cdecl.}
 

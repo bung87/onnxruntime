@@ -98,6 +98,21 @@ OrtStatus* ort_EnableCpuMemArena(OrtSessionOptions* options) {
     return g_ort->EnableCpuMemArena(options);
 }
 
+OrtStatus* ort_SetIntraOpNumThreads(OrtSessionOptions* options, int num_threads) {
+    if (ort_init() != 0) return NULL;
+    return g_ort->SetIntraOpNumThreads(options, num_threads);
+}
+
+OrtStatus* ort_SetInterOpNumThreads(OrtSessionOptions* options, int num_threads) {
+    if (ort_init() != 0) return NULL;
+    return g_ort->SetInterOpNumThreads(options, num_threads);
+}
+
+OrtStatus* ort_AddSessionConfigEntry(OrtSessionOptions* options, const char* key, const char* value) {
+    if (ort_init() != 0) return NULL;
+    return g_ort->AddSessionConfigEntry(options, key, value);
+}
+
 /* Note: CUDA provider API changed in newer versions
  * For simplicity, we return NULL to indicate CUDA is not available in this wrapper
  */
