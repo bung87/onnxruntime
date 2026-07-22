@@ -127,6 +127,33 @@ OrtStatus* ort_SessionOptionsAppendExecutionProvider_CoreML(OrtSessionOptions* o
     return g_ort->SessionOptionsAppendExecutionProvider(options, "CoreML", NULL, NULL, 0);
 }
 
+/* Graph optimization */
+OrtStatus* ort_SetGraphOptimizationLevel(OrtSessionOptions* options, int level) {
+    if (ort_init() != 0) return NULL;
+    return g_ort->SetSessionGraphOptimizationLevel(options, (GraphOptimizationLevel)level);
+}
+
+OrtStatus* ort_SetOptimizedModelFilePath(OrtSessionOptions* options, const char* path) {
+    if (ort_init() != 0) return NULL;
+#ifdef _WIN32
+    /* ORTCHAR_T is wchar_t on Windows; convert UTF-8 to UTF-16. */
+    int wlen = MultiByteToWideChar(CP_UTF8, 0, path, -1, NULL, 0);
+    if (wlen <= 0) {
+        return g_ort->SetOptimizedModelFilePath(options, (const ORTCHAR_T*)path);
+    }
+    wchar_t* wpath = (wchar_t*)malloc(wlen * sizeof(wchar_t));
+    if (!wpath) {
+        return g_ort->SetOptimizedModelFilePath(options, (const ORTCHAR_T*)path);
+    }
+    MultiByteToWideChar(CP_UTF8, 0, path, -1, wpath, wlen);
+    OrtStatus* status = g_ort->SetOptimizedModelFilePath(options, wpath);
+    free(wpath);
+    return status;
+#else
+    return g_ort->SetOptimizedModelFilePath(options, path);
+#endif
+}
+
 /* MemoryInfo */
 OrtStatus* ort_CreateCpuMemoryInfo(OrtAllocatorType type, OrtMemType mem_type, OrtMemoryInfo** out) {
     if (ort_init() != 0) return NULL;

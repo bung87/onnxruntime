@@ -174,6 +174,8 @@ proc SetInterOpNumThreads*(options: OrtSessionOptions, numThreads: cint): OrtSta
 proc AddSessionConfigEntry*(options: OrtSessionOptions, key, value: cstring): OrtStatusPtr {.importc: "ort_AddSessionConfigEntry", cdecl.}
 proc SessionOptionsAppendExecutionProvider_CUDA*(options: OrtSessionOptions, device_id: cint): OrtStatusPtr {.importc: "ort_SessionOptionsAppendExecutionProvider_CUDA", cdecl.}
 proc SessionOptionsAppendExecutionProvider_CoreML*(options: OrtSessionOptions): OrtStatusPtr {.importc: "ort_SessionOptionsAppendExecutionProvider_CoreML", cdecl.}
+proc SetGraphOptimizationLevel*(options: OrtSessionOptions, level: GraphOptimizationLevel): OrtStatusPtr {.importc: "ort_SetGraphOptimizationLevel", cdecl.}
+proc SetOptimizedModelFilePath*(options: OrtSessionOptions, path: cstring): OrtStatusPtr {.importc: "ort_SetOptimizedModelFilePath", cdecl.}
 
 proc CreateCpuMemoryInfo*(`type`: OrtAllocatorType, mem_type: OrtMemType, outs: ptr OrtMemoryInfo): OrtStatusPtr {.importc: "ort_CreateCpuMemoryInfo", cdecl.}
 proc ReleaseMemoryInfo*(info: OrtMemoryInfo) {.importc: "ort_ReleaseMemoryInfo", cdecl.}
