@@ -53,7 +53,8 @@ proc getSession*(model: OnnxModel): OrtSession =
   ## Get the underlying ONNX session
   result = model.session
 
-proc newOnnxModel*(modelPath: string, useCuda: bool = false, useCoreML: bool = false,
+proc newOnnxModel*(modelPath: string, useCuda: bool = false, useDml: bool = false,
+                   useRocm: bool = false, useCoreML: bool = false,
                    intraOpThreads: int = 0, allowSpinning: bool = true): OnnxModel =
   ## Create a new ONNX model session from a file path
   ##
@@ -138,7 +139,21 @@ proc newOnnxModel*(modelPath: string, useCuda: bool = false, useCoreML: bool = f
       let msg = $GetErrorMessage(status)
       ReleaseStatus(status)
       echo "[onnxmodel] CUDA not available, falling back to CPU: " & msg
-  
+
+  if useDml:
+    status = SessionOptionsAppendExecutionProvider_Dml(result.options, 0)
+    if status != nil:
+      let msg = $GetErrorMessage(status)
+      ReleaseStatus(status)
+      echo "[onnxmodel] DirectML not available, falling back to CPU: " & msg
+
+  if useRocm:
+    status = SessionOptionsAppendExecutionProvider_Rocm(result.options, 0)
+    if status != nil:
+      let msg = $GetErrorMessage(status)
+      ReleaseStatus(status)
+      echo "[onnxmodel] ROCm not available, falling back to CPU: " & msg
+
   if useCoreML:
     status = SessionOptionsAppendExecutionProvider_CoreML(result.options)
     if status != nil:
