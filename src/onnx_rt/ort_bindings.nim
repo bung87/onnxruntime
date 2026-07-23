@@ -173,8 +173,12 @@ proc SetIntraOpNumThreads*(options: OrtSessionOptions, numThreads: cint): OrtSta
 proc SetInterOpNumThreads*(options: OrtSessionOptions, numThreads: cint): OrtStatusPtr {.importc: "ort_SetInterOpNumThreads", cdecl.}
 proc AddSessionConfigEntry*(options: OrtSessionOptions, key, value: cstring): OrtStatusPtr {.importc: "ort_AddSessionConfigEntry", cdecl.}
 proc SessionOptionsAppendExecutionProvider_CUDA*(options: OrtSessionOptions, device_id: cint): OrtStatusPtr {.importc: "ort_SessionOptionsAppendExecutionProvider_CUDA", cdecl.}
+proc SessionOptionsAppendExecutionProvider_Dml*(options: OrtSessionOptions, device_id: cint): OrtStatusPtr {.importc: "ort_SessionOptionsAppendExecutionProvider_Dml", cdecl.}
+proc SessionOptionsAppendExecutionProvider_Rocm*(options: OrtSessionOptions, device_id: cint): OrtStatusPtr {.importc: "ort_SessionOptionsAppendExecutionProvider_Rocm", cdecl.}
 proc SessionOptionsAppendExecutionProvider_CoreML*(options: OrtSessionOptions): OrtStatusPtr {.importc: "ort_SessionOptionsAppendExecutionProvider_CoreML", cdecl.}
+proc AppendExecutionProviderByName*(options: OrtSessionOptions, provider_name: cstring): OrtStatusPtr {.importc: "ort_AppendExecutionProviderByName", cdecl.}
 proc SetGraphOptimizationLevel*(options: OrtSessionOptions, level: GraphOptimizationLevel): OrtStatusPtr {.importc: "ort_SetGraphOptimizationLevel", cdecl.}
+proc SetExecutionMode*(options: OrtSessionOptions, mode: ExecutionMode): OrtStatusPtr {.importc: "ort_SetExecutionMode", cdecl.}
 proc SetOptimizedModelFilePath*(options: OrtSessionOptions, path: cstring): OrtStatusPtr {.importc: "ort_SetOptimizedModelFilePath", cdecl.}
 
 proc CreateCpuMemoryInfo*(`type`: OrtAllocatorType, mem_type: OrtMemType, outs: ptr OrtMemoryInfo): OrtStatusPtr {.importc: "ort_CreateCpuMemoryInfo", cdecl.}

@@ -113,24 +113,55 @@ OrtStatus* ort_AddSessionConfigEntry(OrtSessionOptions* options, const char* key
     return g_ort->AddSessionConfigEntry(options, key, value);
 }
 
-/* Note: CUDA provider API changed in newer versions
- * For simplicity, we return NULL to indicate CUDA is not available in this wrapper
- */
 OrtStatus* ort_SessionOptionsAppendExecutionProvider_CUDA(OrtSessionOptions* options, int device_id) {
-    (void)options;
-    (void)device_id;
-    return NULL;  /* CUDA not available in this build */
+    if (ort_init() != 0) return NULL;
+    /* Use generic AppendExecutionProvider for maximum compatibility.
+     * The named provider functions are available since ORT 1.9. */
+    const char* keys[] = {"device_id"};
+    const char* vals[] = {"0"};
+    char buf[16];
+    snprintf(buf, sizeof(buf), "%d", device_id);
+    vals[0] = buf;
+    return g_ort->SessionOptionsAppendExecutionProvider(options, "CUDAExecutionProvider", keys, vals, 1);
+}
+
+OrtStatus* ort_SessionOptionsAppendExecutionProvider_Dml(OrtSessionOptions* options, int device_id) {
+    if (ort_init() != 0) return NULL;
+    const char* keys[] = {"device_id"};
+    char buf[16];
+    snprintf(buf, sizeof(buf), "%d", device_id);
+    const char* vals[] = {buf};
+    return g_ort->SessionOptionsAppendExecutionProvider(options, "DmlExecutionProvider", keys, vals, 1);
+}
+
+OrtStatus* ort_SessionOptionsAppendExecutionProvider_Rocm(OrtSessionOptions* options, int device_id) {
+    if (ort_init() != 0) return NULL;
+    const char* keys[] = {"device_id"};
+    char buf[16];
+    snprintf(buf, sizeof(buf), "%d", device_id);
+    const char* vals[] = {buf};
+    return g_ort->SessionOptionsAppendExecutionProvider(options, "ROCMExecutionProvider", keys, vals, 1);
 }
 
 OrtStatus* ort_SessionOptionsAppendExecutionProvider_CoreML(OrtSessionOptions* options) {
     if (ort_init() != 0) return NULL;
-    return g_ort->SessionOptionsAppendExecutionProvider(options, "CoreML", NULL, NULL, 0);
+    return g_ort->SessionOptionsAppendExecutionProvider(options, "CoreMLExecutionProvider", NULL, NULL, 0);
+}
+
+OrtStatus* ort_AppendExecutionProviderByName(OrtSessionOptions* options, const char* provider_name) {
+    if (ort_init() != 0) return NULL;
+    return g_ort->SessionOptionsAppendExecutionProvider(options, provider_name, NULL, NULL, 0);
 }
 
 /* Graph optimization */
 OrtStatus* ort_SetGraphOptimizationLevel(OrtSessionOptions* options, int level) {
     if (ort_init() != 0) return NULL;
     return g_ort->SetSessionGraphOptimizationLevel(options, (GraphOptimizationLevel)level);
+}
+
+OrtStatus* ort_SetExecutionMode(OrtSessionOptions* options, int mode) {
+    if (ort_init() != 0) return NULL;
+    return g_ort->SetSessionExecutionMode(options, (ExecutionMode)mode);
 }
 
 OrtStatus* ort_SetOptimizedModelFilePath(OrtSessionOptions* options, const char* path) {

@@ -135,24 +135,16 @@ proc newOnnxModel*(modelPath: string, useCuda: bool = false, useCoreML: bool = f
   if useCuda:
     status = SessionOptionsAppendExecutionProvider_CUDA(result.options, 0)
     if status != nil:
-      if result.options != nil:
-        ReleaseSessionOptions(result.options)
-        result.options = nil
-      if result.env != nil:
-        ReleaseEnv(result.env)
-        result.env = nil
-      checkStatus(status)
+      let msg = $GetErrorMessage(status)
+      ReleaseStatus(status)
+      echo "[onnxmodel] CUDA not available, falling back to CPU: " & msg
   
   if useCoreML:
     status = SessionOptionsAppendExecutionProvider_CoreML(result.options)
     if status != nil:
-      if result.options != nil:
-        ReleaseSessionOptions(result.options)
-        result.options = nil
-      if result.env != nil:
-        ReleaseEnv(result.env)
-        result.env = nil
-      checkStatus(status)
+      let msg = $GetErrorMessage(status)
+      ReleaseStatus(status)
+      echo "[onnxmodel] CoreML not available, falling back to CPU: " & msg
   
   # Load the model from file
   # This loads the model architecture and weights into memory
