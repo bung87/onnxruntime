@@ -177,6 +177,8 @@ proc SessionOptionsAppendExecutionProvider_Dml*(options: OrtSessionOptions, devi
 proc SessionOptionsAppendExecutionProvider_Rocm*(options: OrtSessionOptions, device_id: cint): OrtStatusPtr {.importc: "ort_SessionOptionsAppendExecutionProvider_Rocm", cdecl.}
 proc SessionOptionsAppendExecutionProvider_CoreML*(options: OrtSessionOptions): OrtStatusPtr {.importc: "ort_SessionOptionsAppendExecutionProvider_CoreML", cdecl.}
 proc AppendExecutionProviderByName*(options: OrtSessionOptions, provider_name: cstring): OrtStatusPtr {.importc: "ort_AppendExecutionProviderByName", cdecl.}
+proc GetAvailableProviders*(out_ptr: ptr ptr cstring, length_ptr: ptr cint): OrtStatusPtr {.importc: "ort_GetAvailableProviders", cdecl.}
+proc ReleaseAvailableProviders*(p: ptr cstring, providers_len: cint): OrtStatusPtr {.importc: "ort_ReleaseAvailableProviders", cdecl.}
 proc SetGraphOptimizationLevel*(options: OrtSessionOptions, level: GraphOptimizationLevel): OrtStatusPtr {.importc: "ort_SetGraphOptimizationLevel", cdecl.}
 proc SetExecutionMode*(options: OrtSessionOptions, mode: ExecutionMode): OrtStatusPtr {.importc: "ort_SetExecutionMode", cdecl.}
 proc SetOptimizedModelFilePath*(options: OrtSessionOptions, path: cstring): OrtStatusPtr {.importc: "ort_SetOptimizedModelFilePath", cdecl.}

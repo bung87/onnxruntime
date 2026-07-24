@@ -14,7 +14,6 @@
 #endif
 
 static const OrtApi* g_ort = NULL;
-static int ort_init_done = 0;
 
 static int ort_init(void) {
     if (!g_ort) {
@@ -151,6 +150,17 @@ OrtStatus* ort_SessionOptionsAppendExecutionProvider_CoreML(OrtSessionOptions* o
 OrtStatus* ort_AppendExecutionProviderByName(OrtSessionOptions* options, const char* provider_name) {
     if (ort_init() != 0) return NULL;
     return g_ort->SessionOptionsAppendExecutionProvider(options, provider_name, NULL, NULL, 0);
+}
+
+/* Providers actually compiled into the loaded onnxruntime build. */
+OrtStatus* ort_GetAvailableProviders(char*** out_ptr, int* length_ptr) {
+    if (ort_init() != 0) return NULL;
+    return g_ort->GetAvailableProviders(out_ptr, length_ptr);
+}
+
+OrtStatus* ort_ReleaseAvailableProviders(char** ptr, int providers_len) {
+    if (ort_init() != 0) return NULL;
+    return g_ort->ReleaseAvailableProviders(ptr, providers_len);
 }
 
 /* Graph optimization */
