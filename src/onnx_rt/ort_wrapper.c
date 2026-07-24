@@ -73,12 +73,74 @@ void ort_ReleaseSession(OrtSession* session) {
     g_ort->ReleaseSession(session);
 }
 
+OrtStatus* ort_CreateSessionFromArray(OrtEnv* env, const void* model_data, size_t model_data_length,
+                                      OrtSessionOptions* options, OrtSession** out) {
+    if (ort_init() != 0) return NULL;
+    return g_ort->CreateSessionFromArray(env, model_data, model_data_length, options, out);
+}
+
 OrtStatus* ort_Run(OrtSession* session, OrtRunOptions* run_options,
                    const char* const* input_names, const OrtValue* const* inputs, size_t input_len,
                    const char* const* output_names, size_t output_names_len, OrtValue** outputs) {
     if (ort_init() != 0) return NULL;
     return g_ort->Run(session, run_options, input_names, inputs, input_len, 
                       output_names, output_names_len, outputs);
+}
+
+/* RunOptions */
+OrtStatus* ort_CreateRunOptions(OrtRunOptions** out) {
+    if (ort_init() != 0) return NULL;
+    return g_ort->CreateRunOptions(out);
+}
+
+void ort_ReleaseRunOptions(OrtRunOptions* options) {
+    if (ort_init() != 0 || !options) return;
+    g_ort->ReleaseRunOptions(options);
+}
+
+OrtStatus* ort_RunOptionsSetRunLogVerbosityLevel(OrtRunOptions* options, int log_verbosity_level) {
+    if (ort_init() != 0) return NULL;
+    return g_ort->RunOptionsSetRunLogVerbosityLevel(options, log_verbosity_level);
+}
+
+OrtStatus* ort_RunOptionsSetRunLogSeverityLevel(OrtRunOptions* options, int log_severity_level) {
+    if (ort_init() != 0) return NULL;
+    return g_ort->RunOptionsSetRunLogSeverityLevel(options, log_severity_level);
+}
+
+OrtStatus* ort_RunOptionsSetRunTag(OrtRunOptions* options, const char* run_tag) {
+    if (ort_init() != 0) return NULL;
+    return g_ort->RunOptionsSetRunTag(options, run_tag);
+}
+
+OrtStatus* ort_RunOptionsGetRunLogVerbosityLevel(OrtRunOptions* options, int* log_verbosity_level) {
+    if (ort_init() != 0) return NULL;
+    return g_ort->RunOptionsGetRunLogVerbosityLevel(options, log_verbosity_level);
+}
+
+OrtStatus* ort_RunOptionsGetRunLogSeverityLevel(OrtRunOptions* options, int* log_severity_level) {
+    if (ort_init() != 0) return NULL;
+    return g_ort->RunOptionsGetRunLogSeverityLevel(options, log_severity_level);
+}
+
+OrtStatus* ort_RunOptionsGetRunTag(OrtRunOptions* options, const char** run_tag) {
+    if (ort_init() != 0) return NULL;
+    return g_ort->RunOptionsGetRunTag(options, run_tag);
+}
+
+OrtStatus* ort_RunOptionsSetTerminate(OrtRunOptions* options) {
+    if (ort_init() != 0) return NULL;
+    return g_ort->RunOptionsSetTerminate(options);
+}
+
+OrtStatus* ort_RunOptionsUnsetTerminate(OrtRunOptions* options) {
+    if (ort_init() != 0) return NULL;
+    return g_ort->RunOptionsUnsetTerminate(options);
+}
+
+OrtStatus* ort_AddRunConfigEntry(OrtRunOptions* options, const char* config_key, const char* config_value) {
+    if (ort_init() != 0) return NULL;
+    return g_ort->AddRunConfigEntry(options, config_key, config_value);
 }
 
 /* SessionOptions */
@@ -90,6 +152,11 @@ OrtStatus* ort_CreateSessionOptions(OrtSessionOptions** options) {
 void ort_ReleaseSessionOptions(OrtSessionOptions* options) {
     if (ort_init() != 0 || !options) return;
     g_ort->ReleaseSessionOptions(options);
+}
+
+OrtStatus* ort_CloneSessionOptions(OrtSessionOptions* in_options, OrtSessionOptions** out_options) {
+    if (ort_init() != 0) return NULL;
+    return g_ort->CloneSessionOptions(in_options, out_options);
 }
 
 OrtStatus* ort_EnableCpuMemArena(OrtSessionOptions* options) {
@@ -305,4 +372,46 @@ OrtStatus* ort_SessionGetInputTypeInfo(OrtSession* session, size_t index, OrtTyp
 OrtStatus* ort_SessionGetOutputTypeInfo(OrtSession* session, size_t index, OrtTypeInfo** out) {
     if (ort_init() != 0) return NULL;
     return g_ort->SessionGetOutputTypeInfo(session, index, out);
+}
+
+/* Model Metadata */
+OrtStatus* ort_SessionGetModelMetadata(OrtSession* session, OrtModelMetadata** out) {
+    if (ort_init() != 0) return NULL;
+    return g_ort->SessionGetModelMetadata(session, out);
+}
+
+void ort_ReleaseModelMetadata(OrtModelMetadata* metadata) {
+    if (ort_init() != 0 || !metadata) return;
+    g_ort->ReleaseModelMetadata(metadata);
+}
+
+OrtStatus* ort_ModelMetadataGetProducerName(OrtModelMetadata* metadata, OrtAllocator* allocator, char** value) {
+    if (ort_init() != 0) return NULL;
+    return g_ort->ModelMetadataGetProducerName(metadata, allocator, value);
+}
+
+OrtStatus* ort_ModelMetadataGetGraphName(OrtModelMetadata* metadata, OrtAllocator* allocator, char** value) {
+    if (ort_init() != 0) return NULL;
+    return g_ort->ModelMetadataGetGraphName(metadata, allocator, value);
+}
+
+OrtStatus* ort_ModelMetadataGetDomain(OrtModelMetadata* metadata, OrtAllocator* allocator, char** value) {
+    if (ort_init() != 0) return NULL;
+    return g_ort->ModelMetadataGetDomain(metadata, allocator, value);
+}
+
+OrtStatus* ort_ModelMetadataGetDescription(OrtModelMetadata* metadata, OrtAllocator* allocator, char** value) {
+    if (ort_init() != 0) return NULL;
+    return g_ort->ModelMetadataGetDescription(metadata, allocator, value);
+}
+
+OrtStatus* ort_ModelMetadataGetVersion(OrtModelMetadata* metadata, int64_t* value) {
+    if (ort_init() != 0) return NULL;
+    return g_ort->ModelMetadataGetVersion(metadata, value);
+}
+
+OrtStatus* ort_ModelMetadataLookupCustomMetadataMap(OrtModelMetadata* metadata, OrtAllocator* allocator,
+                                                     const char* key, char** value) {
+    if (ort_init() != 0) return NULL;
+    return g_ort->ModelMetadataLookupCustomMetadataMap(metadata, allocator, key, value);
 }

@@ -153,6 +153,9 @@ type
   OrtAllocatorObj = object
   OrtAllocator* = ptr OrtAllocatorObj
 
+  OrtModelMetadataObj = object
+  OrtModelMetadata* = ptr OrtModelMetadataObj
+
 {.pop.}
 
 
@@ -163,11 +166,27 @@ proc CreateEnv*(log_severity_level: OrtLoggingLevel, logid: cstring, outs: ptr O
 proc ReleaseEnv*(env: OrtEnv) {.importc: "ort_ReleaseEnv", cdecl.}
 
 proc CreateSession*(env: OrtEnv, model_path: cstring, options: OrtSessionOptions, outs: ptr OrtSession): OrtStatusPtr {.importc: "ort_CreateSession", cdecl.}
+proc CreateSessionFromArray*(env: OrtEnv, model_data: pointer, model_data_length: csize_t, options: OrtSessionOptions, outs: ptr OrtSession): OrtStatusPtr {.importc: "ort_CreateSessionFromArray", cdecl.}
 proc ReleaseSession*(session: OrtSession) {.importc: "ort_ReleaseSession", cdecl.}
 proc Run*(session: OrtSession, run_options: OrtRunOptions, input_names: ptr cstring, inputs: ptr OrtValue, input_len: csize_t, output_names: ptr cstring, output_names_len: csize_t, outputs: ptr OrtValue): OrtStatusPtr {.importc: "ort_Run", cdecl.}
 
+# RunOptions
+proc CreateRunOptions*(outs: ptr OrtRunOptions): OrtStatusPtr {.importc: "ort_CreateRunOptions", cdecl.}
+proc ReleaseRunOptions*(options: OrtRunOptions) {.importc: "ort_ReleaseRunOptions", cdecl.}
+proc RunOptionsSetRunLogVerbosityLevel*(options: OrtRunOptions, log_verbosity_level: cint): OrtStatusPtr {.importc: "ort_RunOptionsSetRunLogVerbosityLevel", cdecl.}
+proc RunOptionsSetRunLogSeverityLevel*(options: OrtRunOptions, log_severity_level: cint): OrtStatusPtr {.importc: "ort_RunOptionsSetRunLogSeverityLevel", cdecl.}
+proc RunOptionsSetRunTag*(options: OrtRunOptions, run_tag: cstring): OrtStatusPtr {.importc: "ort_RunOptionsSetRunTag", cdecl.}
+proc RunOptionsGetRunLogVerbosityLevel*(options: OrtRunOptions, log_verbosity_level: ptr cint): OrtStatusPtr {.importc: "ort_RunOptionsGetRunLogVerbosityLevel", cdecl.}
+proc RunOptionsGetRunLogSeverityLevel*(options: OrtRunOptions, log_severity_level: ptr cint): OrtStatusPtr {.importc: "ort_RunOptionsGetRunLogSeverityLevel", cdecl.}
+proc RunOptionsGetRunTag*(options: OrtRunOptions, run_tag: ptr cstring): OrtStatusPtr {.importc: "ort_RunOptionsGetRunTag", cdecl.}
+proc RunOptionsSetTerminate*(options: OrtRunOptions): OrtStatusPtr {.importc: "ort_RunOptionsSetTerminate", cdecl.}
+proc RunOptionsUnsetTerminate*(options: OrtRunOptions): OrtStatusPtr {.importc: "ort_RunOptionsUnsetTerminate", cdecl.}
+proc AddRunConfigEntry*(options: OrtRunOptions, config_key, config_value: cstring): OrtStatusPtr {.importc: "ort_AddRunConfigEntry", cdecl.}
+
+# SessionOptions
 proc CreateSessionOptions*(options: ptr OrtSessionOptions): OrtStatusPtr {.importc: "ort_CreateSessionOptions", cdecl.}
 proc ReleaseSessionOptions*(options: OrtSessionOptions) {.importc: "ort_ReleaseSessionOptions", cdecl.}
+proc CloneSessionOptions*(in_options: OrtSessionOptions, out_options: ptr OrtSessionOptions): OrtStatusPtr {.importc: "ort_CloneSessionOptions", cdecl.}
 proc EnableCpuMemArena*(options: OrtSessionOptions): OrtStatusPtr {.importc: "ort_EnableCpuMemArena", cdecl.}
 proc SetIntraOpNumThreads*(options: OrtSessionOptions, numThreads: cint): OrtStatusPtr {.importc: "ort_SetIntraOpNumThreads", cdecl.}
 proc SetInterOpNumThreads*(options: OrtSessionOptions, numThreads: cint): OrtStatusPtr {.importc: "ort_SetInterOpNumThreads", cdecl.}
@@ -208,6 +227,16 @@ proc SessionGetInputName*(session: OrtSession, index: csize_t, allocator: OrtAll
 proc SessionGetOutputName*(session: OrtSession, index: csize_t, allocator: OrtAllocator, outs: ptr cstring): OrtStatusPtr {.importc: "ort_SessionGetOutputName", cdecl.}
 proc SessionGetInputTypeInfo*(session: OrtSession, index: csize_t, outs: ptr OrtTypeInfo): OrtStatusPtr {.importc: "ort_SessionGetInputTypeInfo", cdecl.}
 proc SessionGetOutputTypeInfo*(session: OrtSession, index: csize_t, outs: ptr OrtTypeInfo): OrtStatusPtr {.importc: "ort_SessionGetOutputTypeInfo", cdecl.}
+
+# Model Metadata
+proc SessionGetModelMetadata*(session: OrtSession, outs: ptr OrtModelMetadata): OrtStatusPtr {.importc: "ort_SessionGetModelMetadata", cdecl.}
+proc ReleaseModelMetadata*(metadata: OrtModelMetadata) {.importc: "ort_ReleaseModelMetadata", cdecl.}
+proc ModelMetadataGetProducerName*(metadata: OrtModelMetadata, allocator: OrtAllocator, value: ptr cstring): OrtStatusPtr {.importc: "ort_ModelMetadataGetProducerName", cdecl.}
+proc ModelMetadataGetGraphName*(metadata: OrtModelMetadata, allocator: OrtAllocator, value: ptr cstring): OrtStatusPtr {.importc: "ort_ModelMetadataGetGraphName", cdecl.}
+proc ModelMetadataGetDomain*(metadata: OrtModelMetadata, allocator: OrtAllocator, value: ptr cstring): OrtStatusPtr {.importc: "ort_ModelMetadataGetDomain", cdecl.}
+proc ModelMetadataGetDescription*(metadata: OrtModelMetadata, allocator: OrtAllocator, value: ptr cstring): OrtStatusPtr {.importc: "ort_ModelMetadataGetDescription", cdecl.}
+proc ModelMetadataGetVersion*(metadata: OrtModelMetadata, value: ptr int64): OrtStatusPtr {.importc: "ort_ModelMetadataGetVersion", cdecl.}
+proc ModelMetadataLookupCustomMetadataMap*(metadata: OrtModelMetadata, allocator: OrtAllocator, key: cstring, value: ptr cstring): OrtStatusPtr {.importc: "ort_ModelMetadataLookupCustomMetadataMap", cdecl.}
 
 
 proc checkStatus*(status: OrtStatusPtr) =
@@ -251,3 +280,8 @@ proc `=destroy`*(allocator: OrtAllocatorObj) =
   let ptrAllocator = cast[OrtAllocator](addr allocator)
   if ptrAllocator != nil:
     ReleaseAllocator(ptrAllocator)
+
+proc `=destroy`*(metadata: OrtModelMetadataObj) =
+  let ptrMetadata = cast[OrtModelMetadata](addr metadata)
+  if ptrMetadata != nil:
+    ReleaseModelMetadata(ptrMetadata)
