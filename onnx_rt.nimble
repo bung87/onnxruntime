@@ -5,7 +5,7 @@ description   = "ONNX Runtime wrapper for Nim - High-level interface for loading
 license       = "MIT"
 srcDir        = "src"
 
-installExt = @["nim", "c"]
+installExt = @["nim", "c", "h"]
 
 # Dependencies
 requires "nim >= 2.2.0"
