@@ -1,5 +1,8 @@
 # ONNX Runtime Nim Wrapper
 
+[![CI](https://github.com/bung87/onnxruntime/actions/workflows/ci.yml/badge.svg)](https://github.com/bung87/onnxruntime/actions/workflows/ci.yml)
+[![nimble](https://img.shields.io/badge/nimble-onnx__rt-blue.svg)](https://nimble.directory/pkg/onnx_rt)
+
 A high-level Nim wrapper for ONNX Runtime with automatic error handling.
 
 This wrapper **directly binds** to the ONNX Runtime C library installed on your system (via Homebrew, apt, etc.). It does not require any external Nim packages.
