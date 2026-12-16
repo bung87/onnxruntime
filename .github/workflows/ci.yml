@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    name: compile (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: treeform/setup-nim-action@v6
+        with:
+          nim-version: '2.2.14'
+
+      - name: Install ONNX Runtime (macOS)
+        if: runner.os == 'macOS'
+        run: brew install onnxruntime
+
+      - name: Install ONNX Runtime (Ubuntu)
+        if: runner.os == 'Linux'
+        run: |
+          version=1.24.2
+          curl -fL "https://github.com/microsoft/onnxruntime/releases/download/v${version}/onnxruntime-linux-x64-${version}.tgz" -o /tmp/onnxruntime.tgz
+          tar -xzf /tmp/onnxruntime.tgz -C /tmp
+          echo "ORT_PATH=/tmp/onnxruntime-linux-x64-${version}" >> "$GITHUB_ENV"
+
+      - name: Compile (macOS)
+        if: runner.os == 'macOS'
+        run: nim c --out:"$RUNNER_TEMP/onnx_rt_compile_test" tests/test_kokoro_sherpa.nim
+
+      - name: Compile (Ubuntu)
+        if: runner.os == 'Linux'
+        run: nim c --define:ortPath="$ORT_PATH" --out:"$RUNNER_TEMP/onnx_rt_compile_test" tests/test_kokoro_sherpa.nim

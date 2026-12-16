@@ -47,10 +47,6 @@ else:
 {.passL: "-lonnxruntime".}
 
 {.compile: "ort_wrapper.c".}
-# SAL annotations are MSVC-only; define them as empty on other compilers
-when not defined(vcc):
-  {.passC: "-D_In_=\"\" -D_In_z_=\"\" -D_Out_opt_=\"\" -D_Outptr_opt_=\"\" -D_Ret_maybenull_=\"\" -D_Check_return_=\"\" -D_Success_(x)=\"\" -D_Function_class_(x)=\"\" -D_Ret_z_=\"\" -D_Ret_notnull_=\"\" -D_Ret_writes_maybenull_(x)=\"\" -D_Ret_writes_(x)=\"\" -D_Ret_range_(x,y)=\"\" -D_In_range_(x,y)=\"\" -D_Field_size_(x)=\"\" -D_Field_size_opt_(x)=\"\" -D_Frees_ptr_opt_=\"\" -D_Return_type_success_(x)=\"\"".}
-
 
 {.push, header: "<onnxruntime/onnxruntime_c_api.h>", cdecl.}
 
