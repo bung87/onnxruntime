@@ -326,7 +326,7 @@ void ort_ReleaseTypeInfo(OrtTypeInfo* type_info) {
     g_ort->ReleaseTypeInfo(type_info);
 }
 
-OrtStatus* ort_CastTypeInfoToTensorInfo(OrtTypeInfo* type_info, OrtTensorTypeAndShapeInfo** out) {
+OrtStatus* ort_CastTypeInfoToTensorInfo(OrtTypeInfo* type_info, const OrtTensorTypeAndShapeInfo** out) {
     if (ort_init() != 0) return NULL;
     return g_ort->CastTypeInfoToTensorInfo(type_info, out);
 }
